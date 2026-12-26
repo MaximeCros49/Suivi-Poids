@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#c7e1d8"><title>Suivi Poids CDD</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<main>
+<section class="world" id="world" aria-label="Marché du fromager en 3D">
+<input id="file" type="file" accept=".pdf,application/pdf" hidden>
+<div class="sceneViewport" id="marketViewport"><div class="sceneStage"><canvas id="marketCanvas" role="img" aria-label="Scène 3D de marché : camionnette de fromager avec étal intérieur de 120 emplacements et écran de résultats"></canvas><div id="marketTooltip" class="marketTooltip" hidden></div></div></div>
+<header class="worldtop" id="worldTop">
+  <div class="worldbrand">
+    <div class="brand"><img class="logo" src="./art/cheese.png" alt=""><h1>Suivi Poids <em>CDD</em></h1></div>
+    <div class="worldtarget"><span>Cible <b>334,5 g</b></span><span class="targetDivider"></span><span>326,5–342,5 g</span></div>
+  </div>
+  <div class="upload" id="drop">
+    <div class="uploadtext"><h2 id="uploadTitle">Rapport d’échantillonnage</h2><p id="uploadSub">Glisse le PDF ici ou choisis-le.</p></div>
+    <div class="actions"><button id="choose" class="primary">Importer un PDF</button><button id="reset" class="secondary" hidden>Effacer</button></div>
+  </div>
+</header>
+<p id="message" role="status" aria-live="polite" hidden></p>
+<section id="empty" class="empty" hidden><span>Aucun rapport chargé</span></section>
+<div class="worldbottom" id="worldBottom">
+  <div id="marketData" hidden>
+    <div class="marketSummary" aria-label="Bilan des pesées"><div><strong id="marketRate"></strong><small>Conformes</small></div><div><strong id="marketAvg"></strong><small>Poids moyen</small></div><div><strong id="marketTotal"></strong><small>Pesées</small></div></div>
+    <div class="markettoolbar">
+      <div id="filters" class="filters"><button data-filter="all" class="active">Tous</button><button data-filter="ok">Conformes</button><button data-filter="low">Trop légers</button><button data-filter="high">Trop lourds</button></div>
+      <div class="marketpages" id="marketPages" hidden><button id="marketPrev" class="secondary" aria-label="Pesées précédentes">Précédent</button><span id="marketPage"></span><button id="marketNext" class="secondary" aria-label="Pesées suivantes">Suivant</button></div>
+      <span class="marketRange" id="marketRange"></span>
+    </div>
+    <div id="detail" class="detail" aria-live="polite">Sélectionne un fromage sur l’étal pour voir son poids.</div>
+  </div>
+  <div class="worlddock">
+    <div class="marketcontrols"><button id="marketView" class="secondary" aria-pressed="false">Vue de face</button><button id="marketZoom" class="secondary" aria-pressed="false">Agrandir</button></div>
+    <p id="marketInfo" class="worldstatus">120 emplacements · Importe ton PDF.</p>
+    <button id="openAnalysis" class="primary" aria-controls="advanced" hidden>Analyse détaillée</button>
+    <span id="localNotice" class="worldlocal"><span class="dot"></span> Analyse locale</span>
+  </div>
+</div>
+</section>
+<section id="results" hidden><details class="advanced" id="advanced"><summary>Analyse détaillée du rapport</summary>
+<div class="sectionhead"><div><h2 id="reportTitle">Résultats de l’échantillon</h2><p id="meta"></p></div><span class="filelabel" id="fileLabel" hidden></span></div>
+<div class="cards">
+<article class="card bigcard"><span class="cardlabel">Score de conformité</span><div class="ringrow"><div class="ring" id="ring"><div><strong id="rate"></strong><small>conformes</small></div></div><div><strong id="countOk" class="big"></strong><p id="countText"></p><span id="rateNote" class="pill"></span></div></div></article>
+<article class="card average"><span class="cardlabel">Poids moyen</span><strong class="metric" id="avg"></strong><div id="avgDelta" class="pill"></div><small>Par rapport à la cible de 334,5 g</small></article>
+<article class="card"><span class="cardlabel">Dispersion</span><strong class="metric" id="sd"></strong><small>Écart-type échantillon</small><div class="mini"><span>Minimum</span><b id="min"></b></div><div class="mini"><span>Maximum</span><b id="max"></b></div></article>
+<article class="card range"><span class="cardlabel">Hors tolérance</span><div class="split"><div><b id="low"></b><small>Trop légers</small></div><div><b id="high"></b><small>Trop lourds</small></div></div><div class="stack" id="stack"><i id="lowbar"></i><i id="okbar"></i><i id="highbar"></i></div><small id="rangeText"></small></article>
+</div>
+<article class="panel"><div class="panelhead"><div><h2>Évolution des poids</h2><p>Les pesées dans l’ordre du rapport.</p></div><div class="legend"><span><i class="swatch green"></i> Conforme</span><span><i class="swatch blue"></i> Trop léger</span><span><i class="swatch red"></i> Trop lourd</span></div></div><div class="chartwrap" id="chartwrap"><canvas id="chart" role="img" aria-label="Courbe des poids individuels et limites de tolérance"></canvas><div id="tip" class="tooltip" hidden></div></div><div class="chartfoot"><span>Pesée n°</span><span>Zone verte : 326,5 à 342,5 g</span></div></article>
+<article class="panel"><div class="panelhead"><div><h2>Liste des pesées</h2><p>Sélectionne une pesée pour la retrouver sur l’étal.</p></div></div><div class="tiles" id="tiles"></div></article>
+</details>
+</section>
+</main>
+<script type="module" src="./app.mjs"></script>
+</body></html>
