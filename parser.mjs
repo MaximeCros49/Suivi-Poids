@@ -21,9 +21,15 @@ export function parsePages(pages){
   if(!header||!seenSection||!found.length)throw Error('Aucune valeur individuelle reconnue. Importe un rapport d’échantillonnage PDF avec des pesées textuelles.');
   found.sort((a,b)=>a.id-b.id);
   if(found.some((p,i)=>p.id!==i+1))throw Error('Les numéros de pesée sont manquants ou en double. Impossible de garantir une analyse complète.');
-  const counts=[...pages.join('\n').matchAll(/\bn\s*=\s*(\d+)/gi)].map(m=>Number(m[1]));
-  if(counts.length&&counts.some(n=>n!==found.length))throw Error('Le nombre de pesées extraites ne correspond pas au nombre indiqué dans le rapport.');
-  const full=pages.join('\n'); const product=full.match(/\bCDD\s*\d+\b/i)?.[0]||'CDD';
+  const full=pages.join('\n');
+  // Statistique 1 can aggregate multiple samples (e.g. 149); only
+  // Statistique 2 describes the current sample and its individual weights.
+  const sections=[...full.matchAll(/\bStatistique\s+([12])\b([\s\S]*?)(?=\bStatistique\s+[12]\b|\b(?:Équipement|Equipement)\b|$)/gi)];
+  const current=sections.filter(m=>m[1]==='2').flatMap(m=>[...m[2].matchAll(/\bn\s*=\s*(\d+)/gi)].map(n=>Number(n[1])));
+  const single=sections.filter(m=>m[1]==='1'&&/\b1\s+[ÉE]chantillon\s*\(s\)/i.test(m[2])).flatMap(m=>[...m[2].matchAll(/\bn\s*=\s*(\d+)/gi)].map(n=>Number(n[1])));
+  const counts=current.length?current:sections.length?single:[...full.matchAll(/\bn\s*=\s*(\d+)/gi)].map(n=>Number(n[1]));
+  if(counts.some(n=>n!==found.length))throw Error('Rapport incomplet : '+found.length+' pesées individuelles extraites, '+counts.join(' / ')+' indiquées pour l’échantillon. Vérifie le PDF.');
+  const product=full.match(/\bCDD\s*\d+\b/i)?.[0]||'CDD';
   const date=full.match(/\b\d{2}\/\d{2}\/\d{4}\s*-\s*\d{2}:\d{2}/)?.[0]||'';
   const lot=full.match(/\b(?:NO\s+LOT|N[°º]\s*LOT)\s*([\w-]+)/i)?.[1]||'';
   return {values:found,product,date,lot};

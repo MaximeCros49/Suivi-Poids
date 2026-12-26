@@ -12,7 +12,7 @@ export function layout(values,page=0){
   return values.slice(page*PAGE,(page+1)*PAGE).map((p,i)=>({...p,...cells[i]}));
 }
 export function createMarket(canvas,ui,onPick){
-  const ctx=canvas.getContext('2d');const state={values:[],summary:null,selected:null,filter:'all',page:0,yaw:15,zoom:!!window.matchMedia?.('(max-width: 700px)').matches,hit:[],raf:0};
+  const ctx=canvas.getContext('2d');const state={values:[],summary:null,selected:null,filter:'all',page:0,hit:[],raf:0};
   let W=1000,H=680,S=40,CX=0,CY=0,sin=0,cos=1,si=.62,co=.78;
   let queue=[],offsetX=0,offsetZ=0;
   const point=(x,y,z)=>[x,y,z];
@@ -167,11 +167,11 @@ export function createMarket(canvas,ui,onPick){
   function draw(){
     const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
     W=rect.width;H=rect.height;const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-    sin=Math.sin(state.yaw*Math.PI/180);cos=Math.cos(state.yaw*Math.PI/180);si=Math.sin(24*Math.PI/180);co=Math.cos(24*Math.PI/180);
+    sin=Math.sin(15*Math.PI/180);cos=Math.cos(15*Math.PI/180);si=Math.sin(24*Math.PI/180);co=Math.cos(24*Math.PI/180);
     const fit=[[-7.77,0,-2.8],[-7.77,0,3.12],[9.21,0,-2.8],[9.21,0,3.12],[-7.77,6.86,-2.8],[-7.77,6.86,3.12],[5.33,6.86,-2.8],[5.33,6.86,3.12],[9.21,4.3,-2.8],[9.21,4.3,3.12]];
     const raw=fit.map(([x,y,z])=>({x:cos*x-sin*z,y:co*y-si*(sin*x+cos*z)}));
     const minX=Math.min(...raw.map(p=>p.x)),maxX=Math.max(...raw.map(p=>p.x)),minY=Math.min(...raw.map(p=>p.y)),maxY=Math.max(...raw.map(p=>p.y));
-    const margin=Math.max(8,Math.min(26,W*.025));
+    const margin=Math.max(5,Math.min(12,W*.012));
     // Reserve room only for the small floating controls, then fit the actual world.
     const top=Math.min(H*.34,(ui.hudTop?.getBoundingClientRect().height||0)+margin);
     const bottom=Math.min(H*.38,(ui.hudBottom?.getBoundingClientRect().height||0)+margin);
@@ -191,25 +191,12 @@ export function createMarket(canvas,ui,onPick){
   function updateNav(){const pages=Math.max(1,Math.ceil(state.values.length/PAGE));ui.pages.hidden=pages<=1;ui.prev.disabled=state.page===0;ui.next.disabled=state.page>=pages-1;ui.page.textContent=(state.page+1)+' / '+pages;ui.range.textContent=state.values.length?((state.page*PAGE+1)+'–'+Math.min((state.page+1)*PAGE,state.values.length)+' / '+state.values.length+' fromages'):'';}
   function pointIn(p,arr){let odd=false;for(let i=0,j=arr.length-1;i<arr.length;j=i++){let a=arr[i],b=arr[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)odd=!odd;}return odd;}
   function hitAt(e){const r=canvas.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};for(let i=state.hit.length-1;i>=0;i--){const h=state.hit[i];if(pointIn(p,h.p))return state.values.find(v=>v.id===h.id);}return null;}
-  let drag=null,suppressClick=false;
-  canvas.addEventListener('pointerdown',e=>{suppressClick=false;if(state.zoom&&e.pointerType==='mouse'&&e.button===0){drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:ui.viewport.scrollLeft,top:ui.viewport.scrollTop,moved:false};canvas.setPointerCapture?.(e.pointerId);}});
-  canvas.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){ui.viewport.scrollLeft=drag.left-dx;ui.viewport.scrollTop=drag.top-dy;ui.tooltip.hidden=true;canvas.style.cursor='grabbing';return;}}const p=hitAt(e);canvas.style.cursor=p?'pointer':state.zoom?'grab':'default';if(!p){ui.tooltip.hidden=true;return;}const r=canvas.getBoundingClientRect();ui.tooltip.textContent='N° '+p.id+' · '+fmt(p.weight)+' g · '+WORDS[classify(p.weight)];ui.tooltip.hidden=false;ui.tooltip.style.left=Math.max(6,Math.min(e.clientX-r.left+12,canvas.clientWidth-ui.tooltip.offsetWidth-6))+'px';ui.tooltip.style.top=Math.max(6,e.clientY-r.top-ui.tooltip.offsetHeight-10)+'px';});
+  canvas.addEventListener('pointermove',e=>{const p=hitAt(e);canvas.style.cursor=p?'pointer':'default';if(!p){ui.tooltip.hidden=true;return;}const r=canvas.getBoundingClientRect();ui.tooltip.textContent='N° '+p.id+' · '+fmt(p.weight)+' g · '+WORDS[classify(p.weight)];ui.tooltip.hidden=false;ui.tooltip.style.left=Math.max(6,Math.min(e.clientX-r.left+12,canvas.clientWidth-ui.tooltip.offsetWidth-6))+'px';ui.tooltip.style.top=Math.max(6,e.clientY-r.top-ui.tooltip.offsetHeight-10)+'px';});
   canvas.addEventListener('pointerleave',()=>ui.tooltip.hidden=true);
-  function endDrag(e){if(drag&&e.pointerId===drag.id){suppressClick=drag.moved;drag=null;canvas.releasePointerCapture?.(e.pointerId);}}
-  canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
-  canvas.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}const p=hitAt(e);if(p)onPick(p);});
+  canvas.addEventListener('click',e=>{const p=hitAt(e);if(p)onPick(p);});
   ui.prev.onclick=()=>{state.page=Math.max(0,state.page-1);updateNav();schedule();};
   ui.next.onclick=()=>{state.page=Math.min(Math.ceil(state.values.length/PAGE)-1,state.page+1);updateNav();schedule();};
-  ui.view.onclick=()=>{state.yaw=state.yaw===15?0:15;ui.view.setAttribute('aria-pressed',String(state.yaw===0));ui.view.textContent=state.yaw===0?'Vue 3/4':'Vue de face';schedule();};
-  function applyZoom(){
-    ui.viewport.classList.toggle('zoomed',state.zoom);
-    ui.zoom.setAttribute('aria-pressed',String(state.zoom));
-    ui.zoom.textContent=state.zoom?'Vue entière':'Agrandir';
-    requestAnimationFrame(()=>{if(state.zoom){ui.viewport.scrollLeft=Math.max(0,(ui.viewport.scrollWidth-ui.viewport.clientWidth)*.57);ui.viewport.scrollTop=Math.max(0,(ui.viewport.scrollHeight-ui.viewport.clientHeight)*.5);}else{ui.viewport.scrollLeft=0;ui.viewport.scrollTop=0;}schedule();});
-  }
-  ui.zoom.onclick=()=>{state.zoom=!state.zoom;applyZoom();};
   const observer=new ResizeObserver(schedule);observer.observe(canvas);if(ui.hudTop)observer.observe(ui.hudTop);if(ui.hudBottom)observer.observe(ui.hudBottom);
-  applyZoom();
   updateNav();schedule();
   return {setData(values){state.values=values;state.summary=values.length?stats(values):null;state.selected=null;state.filter='all';state.page=0;ui.tooltip.hidden=true;updateNav();schedule();},select(id){state.selected=id;let idx=state.values.findIndex(v=>v.id===id);if(idx>=0)state.page=Math.floor(idx/PAGE);updateNav();schedule();},filter(kind){state.filter=kind;state.selected=null;schedule();},draw:schedule};
 }

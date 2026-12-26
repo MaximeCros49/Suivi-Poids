@@ -224,7 +224,7 @@ main:has(#results[hidden]) .primary{font:700 14px/1.4 var(--mono);letter-spacing
 .sceneViewport{overflow:auto;background:#bedad1;border:3px solid #0e1e32;box-shadow:0 0 0 2px #4e6d91;scrollbar-color:#6585a4 #172842}
 .sceneStage{position:relative;width:100%;aspect-ratio:1.77;min-height:210px}
 #marketCanvas{width:100%;height:100%;display:block;touch-action:pan-x pan-y}
-.sceneViewport.zoomed .sceneStage{width:150%;min-width:880px}
+
 .marketTooltip{position:absolute;background:#152b37;color:#fff4bf;border:2px solid #9abcae;font:700 12px/1.4 var(--mono);padding:7px 9px;white-space:nowrap;pointer-events:none;z-index:2;box-shadow:3px 3px 0 #25394765}
 .markettoolbar{margin-top:15px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .markettoolbar .filters{max-width:100%}
@@ -244,16 +244,16 @@ main:has(#results[hidden]) .primary{font:700 14px/1.4 var(--mono);letter-spacing
 .advanced .sectionhead{margin-top:18px}
 @media(min-width:1200px){.market{padding:21px}}
 @media(max-width:850px){.marketSummary{display:grid}.marketRange{display:none}.sceneStage{aspect-ratio:1.57}}
-@media(max-width:700px){main:has(#results[hidden]) .upload{flex-wrap:wrap;gap:10px;padding:12px;margin-top:0}main:has(#results[hidden]) .uploadicon{width:44px;height:44px}main:has(#results[hidden]) .uploadicon img{width:36px;height:36px}main:has(#results[hidden]) .uploadtext{flex-basis:calc(100% - 55px)}main:has(#results[hidden]) .upload h2{font-size:14px}main:has(#results[hidden]) .upload p{font-size:12px}main:has(#results[hidden]) .actions{width:100%}main:has(#results[hidden]) .primary{font-size:13px;padding:10px 15px}.market{padding:12px;margin-top:16px}.markethead{gap:10px;margin-bottom:12px}.markethead h2{font-size:17px}.markethead p{font-size:12px}.marketcontrols{gap:6px}.marketcontrols .secondary{font-size:11px;padding:6px 9px}.sceneStage{aspect-ratio:1.42;min-height:230px}.sceneViewport.zoomed .sceneStage{min-width:790px;aspect-ratio:1.65}.markettoolbar .filters{width:100%}.markettoolbar .filters button{font-size:11px;flex:1;padding:6px 3px}.market .detail{font-size:12px}.advanced{padding:12px}}
+@media(max-width:700px){main:has(#results[hidden]) .upload{flex-wrap:wrap;gap:10px;padding:12px;margin-top:0}main:has(#results[hidden]) .uploadicon{width:44px;height:44px}main:has(#results[hidden]) .uploadicon img{width:36px;height:36px}main:has(#results[hidden]) .uploadtext{flex-basis:calc(100% - 55px)}main:has(#results[hidden]) .upload h2{font-size:14px}main:has(#results[hidden]) .upload p{font-size:12px}main:has(#results[hidden]) .actions{width:100%}main:has(#results[hidden]) .primary{font-size:13px;padding:10px 15px}.market{padding:12px;margin-top:16px}.markethead{gap:10px;margin-bottom:12px}.markethead h2{font-size:17px}.markethead p{font-size:12px}.marketcontrols{gap:6px}.marketcontrols .secondary{font-size:11px;padding:6px 9px}.sceneStage{aspect-ratio:1.42;min-height:230px}.markettoolbar .filters{width:100%}.markettoolbar .filters button{font-size:11px;flex:1;padding:6px 3px}.market .detail{font-size:12px}.advanced{padding:12px}}
 
 /* Edge-to-edge market world; controls are an overlay, not a dashboard layout. */
 html,body{width:100%;margin:0;min-height:100%;background:#c7e1d8}
 body{background-image:none}
 main{width:100%;max-width:none;padding:0;min-height:100vh;min-height:100dvh}
 .world{position:relative;width:100%;height:100vh;height:100dvh;min-height:380px;overflow:hidden;isolation:isolate;background:#c7e1d8}
-.world .sceneViewport{position:absolute;inset:0;border:0;box-shadow:none;background:#c7e1d8;overflow:auto;scrollbar-width:thin;scrollbar-color:#6585a4 #c7e1d8;overscroll-behavior:contain}
+.world .sceneViewport{position:absolute;inset:0;border:0;box-shadow:none;background:#c7e1d8;overflow:hidden}
 .world .sceneStage{position:relative;width:100%;height:100%;min-height:0;aspect-ratio:auto}
-.world .sceneViewport.zoomed .sceneStage{width:145%;height:135%;min-width:830px;min-height:0;aspect-ratio:auto}
+
 .world #marketCanvas{width:100%;height:100%;display:block}
 .worldtop{position:absolute;z-index:5;top:0;left:0;right:0;padding:max(17px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:14px;background:none;border:0;box-shadow:none;pointer-events:none}
 .worldbrand,.worldtop .upload{pointer-events:auto}
@@ -310,7 +310,7 @@ body:has(#results:not([hidden])){background:#111a2e}
  .worldtop .actions,main:has(#results[hidden]) .worldtop .actions{width:auto;gap:5px}
  .worldtop .primary,main:has(#results[hidden]) .worldtop .primary{padding:9px 8px;font-size:12px}
  .worldtop .secondary{padding:9px 7px;font-size:11px}
- .world .sceneViewport.zoomed .sceneStage{width:180%;min-width:720px;height:100%}
+
  .world #message{top:126px;left:10px;right:10px;max-width:none;font-size:12px}
  .worldbottom{padding:0 10px max(10px,env(safe-area-inset-bottom));gap:7px}
  .worlddock{flex-wrap:wrap;justify-content:space-between;gap:6px}
@@ -329,7 +329,15 @@ body:has(#results:not([hidden])){background:#111a2e}
  #results{padding:15px 12px 26px}
 }
 @media(max-height:500px) and (min-width:701px){.worldtop{padding-top:8px}.worldbrand{padding:7px 10px;gap:4px}.worldbrand h1{font-size:15px}.worldtarget{font-size:11px}.worldbottom{padding-bottom:8px;gap:5px}.world #marketData{padding:5px 8px}.world .detail{font-size:11px;margin-top:4px;padding:3px 7px}.world .marketSummary{display:none}.worldstatus{font-size:11px}}
-.world .sceneViewport.zoomed #marketCanvas{cursor:grab}
-.world .sceneViewport.zoomed{overscroll-behavior:contain}
+
+
 .worldtop .upload.drag,main:has(#results[hidden]) .worldtop .upload.drag{background:#285466ee!important;border-color:#ffe08b!important}
-@media(max-width:700px){.world:has(.sceneViewport.zoomed) .worldstatus::after{content:" · Glisse pour explorer";font-weight:400}}
+
+/* MDR — accès au bureau depuis le suivi des poids */
+.worldbrand .brandline{display:flex;align-items:center;gap:12px}
+.mdr-home{display:flex;align-items:center;justify-content:center;flex:none;width:106px;min-height:44px;padding:3px;background:#fbf6e8;border:1px solid #9bae9f;border-radius:4px;text-decoration:none;transition:background .15s,transform .15s}
+.mdr-home img{display:block;width:100%;height:auto}
+.mdr-home:hover{background:#fffaf0;transform:translateY(-1px)}
+.mdr-home:focus-visible{outline:3px solid #ffe08b;outline-offset:3px}
+@media(max-width:1050px){.worldbrand .brandline{gap:9px}.mdr-home{width:91px}}
+@media(max-width:700px){.worldbrand .brandline{gap:7px}.mdr-home{width:78px;min-height:44px}.worldbrand h1{font-size:clamp(12px,3.8vw,16px)}.worldbrand .brand{gap:5px}}
